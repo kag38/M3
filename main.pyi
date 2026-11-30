@@ -3,7 +3,7 @@ from abstract import *
 
 
 class Category(MetadataContainer, Validatable):
-    def getMetadata(self, name: str) -> Metadata: ...
+    def getMetadata(self, name: str) -> Metadata | None: ...
 
 
 class Artist(Category):
@@ -44,7 +44,7 @@ class Viewer:
     path: Identity
 
     @staticmethod
-    def getMetadata(path: Identity, name: str) -> Metadata: ...
+    def getMetadata(path: Identity, name: str) -> Metadata | None: ...
     @staticmethod
     def getTrackNumber(item: Identity) -> int: ...
 

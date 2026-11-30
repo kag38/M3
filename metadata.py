@@ -43,12 +43,6 @@ class Cover(Metadata):
         self.valid = self.name != "" and self.value is not None and self.value.is_file()
 
 
-class Recording(AudioMetadata):
-    name: str = "__recording"
-    value: Path
-
-    def Validate(self) -> None:
-        self.valid = self.name != "" and self.value is not None and self.value.is_file()
 
 class ReleaseDate(Metadata):
     name: str = "Release Date"
@@ -57,6 +51,13 @@ class ReleaseDate(Metadata):
 
 class AudioMetadata(Metadata):
     pass
+
+class Recording(AudioMetadata):
+    name: str = "__recording"
+    value: Path
+
+    def Validate(self) -> None:
+        self.valid = self.name != "" and self.value is not None and self.value.is_file()
 
 class Format(AudioMetadata):
     name: str = "File Format"
@@ -80,3 +81,6 @@ class Lyrics(AudioMetadata):
 
 class MetadataContainer:
     metadata: list[Metadata]
+
+    def __init__(self):
+        self.metadata = []
