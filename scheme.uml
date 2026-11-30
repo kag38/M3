@@ -1,0 +1,160 @@
+@startuml
+title Music Library
+
+
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+' Metadata
+enum SupportedFormats {
+  MP3
+  FLAC
+  OGG
+  AAC
+  WAV
+  OPUS
+  M4A
+  AIFF
+  ALAC
+  WEBM
+  PCM
+  S32LE
+  S24LE
+  S16LE
+}
+
+package "Metadata" {
+together {
+  abstract class Metadata <T> {
+    + name: String
+    + value : T
+  }
+
+  Metadata <|-- Name
+  class Name {
+    + name: String = "Name"
+    + value: String
+  }
+
+  Metadata <|-- Cover
+  class Cover {
+    + name: String = "Cover"
+    + value: Path
+  }
+
+  Metadata <|-- ReleaseDate
+  class ReleaseDate {
+    + name: String = "Date"
+    + value: Date
+  }
+
+  ' Audio-only metadata
+  abstract class AudioMetadata
+  Metadata <|-- AudioMetadata
+
+
+  AudioMetadata <|-- Format
+  class Format {
+    + name: String = "Format"
+    + value: SupportedFormats
+  }
+
+  AudioMetadata <|-- Duration
+  class Duration {
+    + name: String = "Duration"
+    + value: float
+  }
+
+  AudioMetadata <|-- Lyrics
+  class Lyrics {
+    + name: String = "Lyrics"
+    + value: String
+  }
+
+  AudioMetadata <|-- TrackNumber
+  class TrackNumber {
+    + name: String = "Track Number"
+    + value: int
+  }
+}
+}
+
+' Viewable
+
+abstract class MetadataContainer
+MetadataContainer --> "0..*" Metadata
+
+abstract class Validatable {
+  + valid: bool
+}
+
+abstract class Category
+MetadataContainer <|-- Category
+Validatable <|-- Category
+
+
+package "Categories" {
+
+  class Artist
+  Category <|-- Artist
+  Artist "0..*" -- "1..*" Album : has >
+
+
+  class Album
+  Category <|-- Album
+  Album "0..*" -- "1..*" Track : has >
+
+
+  class Track
+  Category <|-- Track
+  Track "0..*" -- "1..*" Audio : has >
+
+  class Audio
+  Category <|-- Audio
+  Audio --> "0..*" AudioMetadata
+}
+
+' Catalog
+
+class Catalog
+Catalog --> "1..*" Artist : contains >
+Catalog --> "1..*" Album : contains >
+Catalog --> "1..*" Track : contains >
+
+' Viewer
+
+' Unique path to any Category item. Does not need to be verified, because cannot generate an error.
+class Identity {
+  + path: Category[1..*]
+}
+
+class Viewer {
+  ' Path to a track, album or artist viewing
+  + path: Identity
+
+  + getMetadata(item: Identity, name: String): Metadata[0..1]
+}
+Viewer ..> Catalog : views
+Viewer ..> Category : access
+Viewer ..> Metadata : reads
+
+' Exceptions
+package "Exceptions" {
+  class ValidationError <<exception>>
+  class CatalogError <<exception>>
+
+  class InvalidMetadataError <<exception>>
+  ValidationError <|-- InvalidMetadataError
+
+  class InvalidFormatError <<exception>>
+  ValidationError <|-- InvalidFormatError
+
+  class ObjectNotFoundError <<exception>>
+  CatalogError <|-- ObjectNotFoundError
+}
+
+Metadata ..> InvalidMetadataError
+Format ..> InvalidFormatError
+Catalog ..> ObjectNotFoundError
+
+@enduml
