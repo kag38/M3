@@ -6,6 +6,17 @@ class Category:
             if md.name == name:
                 return md
         return None
+    
+    def Validate(self) -> None:
+        self.valid = True
+        if self.getMetadata("Name") is None:
+            self.valid = False
+            return
+        for md in self.metadata:
+            md.validate()
+            if not md.valid:
+                self.valid = False
+
 
 class Viewer:
     path = []
@@ -20,10 +31,14 @@ class Viewer:
             i -= 1
         return None
 
-    def getSelectedItem(self, ):
-        if not path: return None
-        return path[-1]
+    def getSelectedItem(self):
+        if not self.path: return None
+        return self.path[-1]
 
-    def browseItem(self, item) -> None:
-        if item is Category:
-            path.append(item)
+    def selectItem(self, item) -> None:
+        if isinstance(item, Category):
+            self.path.append(item)
+
+    def getUp(self):
+        if not self.path: return
+        self.path.pop()

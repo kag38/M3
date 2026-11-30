@@ -24,10 +24,8 @@ class Metadata(Validatable):
     name: str = ""
     value = None
 
-    def Validate() -> None:
-        valid = False
-        if name != "" and value:
-            valid = True
+    def Validate(self) -> None:
+        self.valid = self.name != "" and self.value is not None
 
 class Name(Metadata):
     name = "Name"
@@ -49,9 +47,9 @@ class Format(AudioMetadata):
     name: str = "File Format"
     value: str
 
-    def Validate() -> None:
-        valid = value and value in SupportedFormats
-        if not valid:
+    def Validate(self) -> None:
+        self.valid = self.value and self.value in SupportedFormats
+        if not self.valid:
             raise InvalidFormatError
 
 class Duration(AudioMetadata):
