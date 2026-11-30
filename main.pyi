@@ -32,11 +32,21 @@ class Catalog:
 class Identity:
     path: list[Category]
 
+    @overload
+    def __getitem__(self, index: int) -> Category: ...
+
+    @overload
+    def __getitem__(self, index: slice) -> list[Category]: ...
+
+    def __getitem__(self, index: int | slice) -> Category | list[Category]: ...
+
 class Viewer:
     path: Identity
 
     @staticmethod
     def getMetadata(path: Identity, name: str) -> Metadata: ...
+    @staticmethod
+    def getTrackNumber(item: Identity) -> int: ...
 
     def getSelectedItem(self) -> Category: ...
 

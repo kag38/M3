@@ -1,6 +1,7 @@
 from datetime import datetime
 from abstract import *
 from exceptions import *
+from pathlib import Path
 
 SupportedFormats = [
     "MP3",
@@ -31,9 +32,23 @@ class Name(Metadata):
     name = "Name"
     value: str
 
+    def Validate(self) -> None:
+        self.valid = self.name != "" and self.value is not None and self.value != ""
+
 class Cover(Metadata):
     name: str = "Cover"
-    value: str
+    value: Path
+
+    def Validate(self) -> None:
+        self.valid = self.name != "" and self.value is not None and self.value.is_file()
+
+
+class Recording(AudioMetadata):
+    name: str = "__recording"
+    value: Path
+
+    def Validate(self) -> None:
+        self.valid = self.name != "" and self.value is not None and self.value.is_file()
 
 class ReleaseDate(Metadata):
     name: str = "Release Date"
@@ -56,13 +71,12 @@ class Duration(AudioMetadata):
     name: str = "Track Duration"
     value: float
 
+    def Validate(self) -> None:
+        self.valid = self.name != "" and self.value is not None and self.value >= 0.0
+
 class Lyrics(AudioMetadata):
     name: str = "Lyrics"
     value: str
-
-class TrackNumber(AudioMetadata):
-    name: str = "Track Number"
-    value: int
 
 class MetadataContainer:
     metadata: list[Metadata]
