@@ -70,7 +70,7 @@ def test_format_valid(file_format):
 
 def test_format_invalid():
     md = Format()
-    md.value = "INVALID"
+    md.value = "MP7"
 
     with pytest.raises(InvalidFormatError):
         md.Validate()
