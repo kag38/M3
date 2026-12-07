@@ -4,7 +4,7 @@
 python pic.py
 ```
 
-![Диаграмма](img/output.png)
+![Диаграмма](img/output.png)  
 Если репозиторий просматривается с github, то изображение появится здесь:
 ![Диаграмма](https://githubusercontent.com)
 
