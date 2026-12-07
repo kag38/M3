@@ -1,4 +1,4 @@
-name: Generate the diagram
+name: Diagram Generator
 
 on:
   push:
