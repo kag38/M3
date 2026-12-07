@@ -4,9 +4,17 @@ on:
   push:
     branches:
       - main
+    paths:
+      - '**/*.py'
+      - '!pic.py'
+      - 'requirements.txt'
   pull_request:
     branches:
       - main
+    paths:
+      - '**/*.py'
+      - '!pic.py'
+      - 'requirements.txt'
 
 jobs:
   build-and-deploy:
