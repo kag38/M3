@@ -1,0 +1,39 @@
+name: Generate the diagram
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'pic.py'
+      - 'scheme.uml'
+      - 'dependencies.txt'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f dependencies.txt ]; then pip install -r dependencies.txt; fi
+
+      - name: Run pic.py
+        run: python pic.py
+
+      - name: Deploy image to orphan branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./
+          publish_branch: generated-assets
+          keep_files: falsea
